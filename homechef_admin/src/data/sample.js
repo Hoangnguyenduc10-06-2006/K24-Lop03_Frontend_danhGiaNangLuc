@@ -1,19 +1,20 @@
 export const categoryNames = {
-  pot: 'Nồi & Chảo',
-  knife: 'Dao & Thớt',
-  appliance: 'Thiết bị bếp',
-  tableware: 'Bàn ăn',
+  cookware: 'Nồi chảo',
+  knife: 'Dao kéo',
+  appliance: 'Đồ điện bếp',
+  cup: 'Ly cốc',
+  storage: 'Hộp đựng',
 };
 
 const sampleProducts = [
-  { id: 1, name: 'Nồi inox 3 đáy 24cm', sku: 'NOI10001', category: 'pot', price: 890000, stock: 20, status: 'active' },
-  { id: 2, name: 'Chảo chống dính đá hoa cương', sku: 'CHA10002', category: 'pot', price: 540000, stock: 0, status: 'active' },
-  { id: 3, name: 'Bộ dao bếp 5 món thép Đức', sku: 'DAO10003', category: 'knife', price: 1250000, stock: 8, status: 'active' },
-  { id: 4, name: 'Thớt gỗ nghiến tự nhiên', sku: 'THO10004', category: 'knife', price: 290000, stock: 15, status: 'inactive' },
-  { id: 5, name: 'Nồi chiên không dầu 6L', sku: 'NCK10005', category: 'appliance', price: 2190000, stock: 5, status: 'active' },
-  { id: 6, name: 'Máy xay sinh tố công suất lớn', sku: 'MXS10006', category: 'appliance', price: 1150000, stock: 0, status: 'inactive' },
-  { id: 7, name: 'Bộ chén đĩa sứ trắng 12 món', sku: 'CDS10007', category: 'tableware', price: 680000, stock: 14, status: 'active' },
-  { id: 8, name: 'Ấm đun siêu tốc thuỷ tinh', sku: 'AMS10008', category: 'appliance', price: 450000, stock: 30, status: 'active' },
+  { id: 8, name: 'Ấm siêu tốc 1.7L', sku: 'DIE00008', category: 'appliance', price: 3140000, stock: 3, status: 'active' },
+  { id: 7, name: 'Dao chặt xương', sku: 'DAO00007', category: 'knife', price: 580000, stock: 9, status: 'inactive' },
+  { id: 6, name: 'Nồi áp suất 5L', sku: 'NOC00006', category: 'cookware', price: 620000, stock: 40, status: 'active' },
+  { id: 5, name: 'Hộp thủy tinh 1L', sku: 'HOP00005', category: 'storage', price: 260000, stock: 18, status: 'inactive' },
+  { id: 4, name: 'Ly thủy tinh 350ml', sku: 'LYC00004', category: 'cup', price: 110000, stock: 6, status: 'active' },
+  { id: 3, name: 'Máy xay sinh tố', sku: 'DIE00003', category: 'appliance', price: 2760000, stock: 0, status: 'active' },
+  { id: 2, name: 'Dao thái thịt Nhật', sku: 'DAO00002', category: 'knife', price: 550000, stock: 12, status: 'active' },
+  { id: 1, name: 'Nồi inox 3 đáy 24cm', sku: 'NOC00001', category: 'cookware', price: 890000, stock: 35, status: 'active' },
 ];
 
 export default sampleProducts;

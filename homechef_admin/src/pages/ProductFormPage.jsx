@@ -1,41 +1,104 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import api from '../api/axiosClient';
+import { categoryNames } from '../data/sample';
+
+const INITIAL_FORM = {
+  name: '',
+  sku: '',
+  category: '',
+  price: '',
+  stock: '',
+  status: 'active',
+};
+
+const DEFAULT_CATEGORIES = Object.entries(categoryNames).map(([id, name]) => ({ id, name }));
 
 export default function ProductFormPage() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const [form, setForm] = useState({ name: '', sku: '', category: '', price: '', stock: '', status: 'active' });
-  const [categories, setCategories] = useState([]);
+  const [form, setForm] = useState(INITIAL_FORM);
+  const [categories, setCategories] = useState(DEFAULT_CATEGORIES);
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
-    api.get('/categories').then((res) => setCategories(res.data || [])).catch(() => {});
-    if (!id) return;
+    let active = true;
+
+    api.get('/categories')
+      .then((res) => {
+        if (active && Array.isArray(res.data)) {
+          setCategories(res.data);
+        }
+      })
+      .catch(() => {});
+
+    if (!id) {
+      setForm(INITIAL_FORM);
+      setErrors({});
+      setNotFound(false);
+      return () => { active = false; };
+    }
+
+    setNotFound(false);
     api.get(`/products/${id}`)
-      .then((res) => setForm(res.data))
+      .then((res) => {
+        if (!active || !res.data) return;
+        const p = res.data;
+        setForm({
+          name: p.name ?? '',
+          sku: p.sku ?? '',
+          category: p.category ?? '',
+          price: p.price ?? '',
+          stock: p.stock ?? '',
+          status: p.status ?? 'active',
+        });
+      })
       .catch((err) => {
-        if (err.response?.status === 404) setNotFound(true);
+        if (active && err.response?.status === 404) {
+          setNotFound(true);
+        }
       });
+
+    return () => { active = false; };
   }, [id]);
 
   function handleChange(e) {
-    setForm({ ...form, [e.target.name]: e.target.value });
-    setErrors({ ...errors, [e.target.name]: '' });
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+    setErrors((prev) => ({ ...prev, [name]: '' }));
   }
 
   function validate() {
     const e = {};
-    const name = form.name.trim();
-    if (name.length < 3 || name.length > 100) e.name = 'Tên phải từ 3 đến 100 ký tự';
-    if (!/^[A-Z]{3}\d{5}$/.test(form.sku.trim())) e.sku = 'SKU phải đúng dạng ABC12345';
-    if (!form.category) e.category = 'Vui lòng chọn danh mục';
-    if (form.price === '' || Number(form.price) <= 0) e.price = 'Giá phải lớn hơn 0';
-    const stock = Number(form.stock);
-    if (form.stock === '' || !Number.isInteger(stock) || stock < 0) e.stock = 'Tồn kho là số nguyên >= 0';
+    const name = String(form.name ?? '').trim();
+    if (name.length < 3 || name.length > 100) {
+      e.name = 'Tên phải từ 3 đến 100 ký tự';
+    }
+
+    const sku = String(form.sku ?? '');
+    if (!/^[A-Z]{3}\d{5}$/.test(sku)) {
+      e.sku = 'SKU phải đúng dạng ABC12345';
+    }
+
+    if (!form.category) {
+      e.category = 'Vui lòng chọn danh mục';
+    }
+
+    const priceStr = String(form.price ?? '').trim();
+    const priceNum = Number(priceStr);
+    if (priceStr === '' || !Number.isFinite(priceNum) || priceNum <= 0) {
+      e.price = 'Giá phải lớn hơn 0';
+    }
+
+    const stockStr = String(form.stock ?? '').trim();
+    const stockNum = Number(stockStr);
+    if (stockStr === '' || !Number.isInteger(stockNum) || stockNum < 0) {
+      e.stock = 'Tồn kho là số nguyên >= 0';
+    }
+
     return e;
   }
 
@@ -44,15 +107,20 @@ export default function ProductFormPage() {
     if (saving) return;
 
     const errs = validate();
-    if (Object.keys(errs).length > 0) { setErrors(errs); return; }
+    if (Object.keys(errs).length > 0) {
+      setErrors(errs);
+      return;
+    }
 
+    setErrors({});
     setSaving(true);
     const payload = {
-      ...form,
-      name: form.name.trim(),
-      sku: form.sku.trim(),
-      price: Number(form.price),
-      stock: Number(form.stock),
+      name: String(form.name).trim(),
+      sku: String(form.sku),
+      category: form.category,
+      price: Number(String(form.price).trim()),
+      stock: Number(String(form.stock).trim()),
+      status: form.status || 'active',
     };
 
     try {
@@ -65,7 +133,10 @@ export default function ProductFormPage() {
       }
     } catch (err) {
       if (err.response?.status === 409) {
-        setErrors({ ...errors, sku: err.response.data?.message || 'SKU đã tồn tại' });
+        setErrors((prev) => ({
+          ...prev,
+          sku: err.response.data?.message || 'SKU đã tồn tại',
+        }));
       }
     } finally {
       setSaving(false);
@@ -75,7 +146,7 @@ export default function ProductFormPage() {
   if (notFound) return <p>Không tìm thấy sản phẩm</p>;
 
   return (
-    <form data-testid="product-form" onSubmit={handleSubmit}>
+    <form data-testid="product-form" onSubmit={handleSubmit} noValidate>
       <h1>{id ? 'Sửa sản phẩm' : 'Thêm sản phẩm'}</h1>
 
       <label htmlFor="name">Tên</label>
@@ -83,7 +154,7 @@ export default function ProductFormPage() {
       {errors.name && <p data-testid="field-error-name" className="err">{errors.name}</p>}
 
       <label htmlFor="sku">SKU</label>
-      <input id="sku" name="sku" value={form.sku} onChange={handleChange} placeholder="VD: NOI12345" />
+      <input id="sku" name="sku" value={form.sku} onChange={handleChange} placeholder="VD: NOC00001" />
       {errors.sku && <p data-testid="field-error-sku" className="err">{errors.sku}</p>}
 
       <label htmlFor="category">Danh mục</label>

@@ -7,6 +7,7 @@ body {
   font-family: system-ui, sans-serif;
   color: #1f2937;
   background: #f8fafc;
+  overflow-x: hidden;
 }
 
 .app-header {
@@ -26,7 +27,55 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
   margin-bottom: 16px;
+}
+
+.filter-bar {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.search-input,
+.filter-select {
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 14px;
+}
+
+.search-input {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.filter-select {
+  flex: 0 1 180px;
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.pagination button {
+  padding: 6px 12px;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.pagination button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .add-button {
@@ -37,6 +86,7 @@ body {
   padding: 8px 14px;
   cursor: pointer;
 }
+
 .edit-button {
   margin-right: 8px;
   border: 1px solid rgb(203, 213, 219);
@@ -45,6 +95,7 @@ body {
   padding: 6px 12px;
   cursor: pointer;
 }
+
 .delete-button {
   background: white;
   color: #dc2626;
@@ -74,7 +125,7 @@ td {
 
 .badge-active {
   background: #dcfce7;
-  color: rgb(31,107,59);
+  color: rgb(31, 107, 59);
   padding: 2px 8px;
   border-radius: 999px;
   font-size: 12px;
@@ -82,7 +133,7 @@ td {
 
 .badge-inactive {
   background: #f3f4f6;
-  color: rgb(83,93,106);
+  color: rgb(83, 93, 106);
   padding: 2px 8px;
   border-radius: 999px;
   font-size: 12px;
@@ -107,6 +158,7 @@ form {
   flex-direction: column;
   gap: 8px;
   max-width: 480px;
+  width: 100%;
   background: #fff;
   padding: 20px;
   border-radius: 8px;
@@ -117,6 +169,7 @@ form select {
   padding: 8px;
   border: 1px solid #d1d5db;
   border-radius: 6px;
+  width: 100%;
 }
 
 .form-actions {
@@ -144,12 +197,16 @@ form select {
 }
 
 @media (max-width: 767px) {
+  .app-main {
+    padding: 12px;
+  }
 
   table,
   tbody,
   tr {
     display: block;
     width: 100%;
+    max-width: 100%;
     background: transparent;
   }
 
@@ -169,18 +226,27 @@ form select {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
     padding: 6px 0;
     border: none;
+    word-break: break-word;
+    text-align: right;
   }
 
   td::before {
     content: attr(data-label);
     color: #6b7280;
+    text-align: left;
+    flex-shrink: 0;
   }
+
   .actions {
-    
     display: flex;
     justify-content: flex-end;
     gap: 8px;
+  }
+
+  .edit-button {
+    margin-right: 0;
   }
 }

@@ -1,12 +1,17 @@
 import ProductRow from './ProductRow';
 
-export default function ProductTable({ products, onEdit, onDelete }) {
+export default function ProductTable({ products = [], onEdit, onDelete }) {
   return (
     <table data-testid="product-table">
       <thead>
         <tr>
-          <th>Tên</th><th>SKU</th><th>Danh mục</th>
-          <th>Giá</th><th>Tồn kho</th><th>Trạng thái</th><th>Thao tác</th>
+          <th>Tên</th>
+          <th>SKU</th>
+          <th>Danh mục</th>
+          <th>Giá</th>
+          <th>Tồn kho</th>
+          <th>Trạng thái</th>
+          <th>Thao tác</th>
         </tr>
       </thead>
       <tbody>
